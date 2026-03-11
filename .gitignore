@@ -1,0 +1,44 @@
+# Secrets and local environment files
+.env
+.env.*
+.env.example
+.envrc
+.python-version
+.streamlit/secrets.toml
+
+# Common credential / key material
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+credentials*.json
+service-account*.json
+secrets*.json
+secrets*.yaml
+secrets*.yml
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Notebook and editor noise
+.ipynb_checkpoints/
+.DS_Store
+
+# Local experiment artifacts
+wandb/
+outputs/*
+!outputs/.gitkeep
+data/hf_cache/
+
+# Local one-off artifacts
+=1.0.15

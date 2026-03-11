@@ -1,0 +1,342 @@
+You are a senior AI engineer and ML systems architect. Build a complete, polished, local-first DETR fine-tuning demo project for object detection.
+
+## Goal
+
+Create a production-quality but learning-oriented repository that:
+
+1. Fine-tunes a pretrained DETR model on a small object detection dataset.
+2. Uses GPU training by default.
+3. Runs locally on Linux with Python 3.11+, PyTorch, and CUDA 12.8.
+4. Provides a visualization-heavy Streamlit app after training.
+5. Includes 10 clickable example validation images for inference, each showing:
+   - original image
+   - ground-truth boxes + labels
+   - predicted boxes + labels + confidence
+   - side-by-side GT vs prediction
+6. Is designed to teach DETR concepts, not just train a model.
+
+Use:
+- pretrained model: `facebook/detr-resnet-50`
+- dataset: `rishitdagli/cppe-5` from Hugging Face
+- framework: PyTorch + Hugging Face Transformers + Datasets
+- frontend: Streamlit
+- environment target: CUDA-enabled local Linux machine
+
+Important architectural note:
+DETR is an encoder-decoder transformer detector with learned object queries. Preserve that conceptual framing in code comments, README, and app explanations.
+
+---
+
+## Product requirements
+
+Build a repo that includes:
+
+### 1. Training pipeline
+Create a robust training pipeline that:
+- downloads the CPPE-5 dataset from Hugging Face
+- inspects and documents dataset schema
+- converts annotations into the format required for DETR training/inference
+- splits data deterministically if needed
+- fine-tunes pretrained DETR
+- uses GPU automatically when available
+- logs training and validation loss by epoch
+- computes validation metrics at minimum:
+  - loss
+  - per-class counts
+  - simple precision/recall summary if feasible
+  - mAP if reasonably straightforward
+- saves:
+  - best checkpoint
+  - final checkpoint
+  - label mappings
+  - training history JSON
+  - example prediction visualizations
+
+The training pipeline must support:
+- configurable epochs
+- batch size
+- learning rate
+- weight decay
+- gradient clipping
+- image size / resize policy
+- seed
+- number of workers
+- mixed precision if CUDA is available
+- resume-from-checkpoint
+
+Use a clean config system:
+- `configs/default.yaml`
+- optional CLI overrides
+
+Add clear code comments explaining:
+- what the image processor is doing
+- how DETR labels are formatted
+- what object queries are conceptually
+- what Hungarian matching does conceptually
+
+### 2. Evaluation pipeline
+Create an evaluation script that:
+- loads a saved checkpoint
+- runs evaluation on validation set
+- writes metrics to disk
+- saves a folder of visualized predictions
+- exports a CSV or JSON summary of per-image results
+
+### 3. Streamlit visualization app
+Create a polished Streamlit app with multiple tabs.
+
+#### Tab A: Overview
+Show:
+- project title
+- short explanation of DETR
+- short explanation of object queries
+- short explanation of cross-attention
+- short explanation of why DETR is “set prediction”
+- explanation of the CPPE-5 classes
+- model checkpoint metadata
+- dataset size and class distribution
+
+#### Tab B: Example Gallery
+This is a required feature.
+Show 10 example validation images that are clickable/selectable after training.
+
+Requirements:
+- deterministically choose 10 good example images from the validation set
+- store a manifest file for these examples
+- show them as thumbnail buttons or a selectable gallery
+- when the user clicks one image, run inference (or load cached inference)
+- display:
+  - image with GT boxes
+  - image with predicted boxes
+  - side-by-side comparison
+  - table of GT objects
+  - table of predicted objects with confidence
+- add controls:
+  - confidence threshold slider
+  - toggle GT visibility
+  - toggle prediction visibility
+  - select box color mode if easy
+
+#### Tab C: Upload Your Own Image
+Allow user upload and run inference.
+Show:
+- predicted boxes
+- labels
+- confidence
+- total detections
+- inference latency
+- optional download of annotated image
+
+#### Tab D: Failure Analysis
+Show:
+- a few low-confidence examples
+- a few missed-object examples if computable
+- a few false-positive examples if computable
+- short narrative on common DETR failure modes:
+  - missed small objects
+  - localization errors
+  - confidence threshold sensitivity
+
+#### Tab E: Training Curves
+Show charts for:
+- training loss
+- validation loss
+- any metrics logged
+Use matplotlib or plotly, whichever is simpler and clean.
+
+#### Tab F: How DETR Works
+Make this educational.
+Include concise explanations of:
+- CNN backbone
+- transformer encoder
+- transformer decoder
+- object queries
+- cross-attention
+- Hungarian matching
+- why DETR avoids anchor engineering
+- why DETR-style models are elegant but can be slower to train than traditional detectors
+
+Do not fake attention maps unless you actually implement them.
+If true attention visualization is too cumbersome, use explanatory diagrams rendered in code or markdown.
+
+### 4. Reproducibility and DX
+The repo must include:
+- `README.md`
+- `requirements.txt`
+- optional `environment.yml`
+- `.env.example` only if needed
+- Makefile or simple shell commands
+- clear “quickstart” instructions
+- GPU verification step
+- training command
+- app launch command
+- troubleshooting section
+
+### 5. Code quality
+Structure the repo cleanly, for example:
+
+project_root/
+  app/
+    streamlit_app.py
+    components.py
+    plotting.py
+  configs/
+    default.yaml
+  data/
+    .gitkeep
+  notebooks/
+    exploratory.ipynb
+  outputs/
+    .gitkeep
+  scripts/
+    train.py
+    evaluate.py
+    infer_examples.py
+    prepare_examples.py
+  src/
+    __init__.py
+    config.py
+    dataset.py
+    collate.py
+    model.py
+    trainer.py
+    evaluator.py
+    inference.py
+    visualization.py
+    utils.py
+  tests/
+    test_config.py
+    test_dataset.py
+    test_inference.py
+  README.md
+  requirements.txt
+  Makefile
+
+Use modern Python:
+- type hints
+- dataclasses or pydantic if helpful
+- pathlib
+- logging
+- deterministic seeds
+- graceful error handling
+
+### 6. GPU requirements
+Assume CUDA training is required when available.
+Implement:
+- automatic device selection
+- startup log that prints:
+  - torch version
+  - CUDA available
+  - CUDA version
+  - GPU name
+- mixed precision option enabled on CUDA
+- fallback to CPU only if GPU is unavailable, but clearly warn that GPU is recommended
+
+### 7. Training scope
+Do NOT try to train from scratch.
+Do:
+- fine-tune pretrained `facebook/detr-resnet-50`
+- choose sane default hyperparameters for a small demo
+- keep defaults practical for a local GPU machine
+- make epochs small enough for a demo but configurable
+
+### 8. Visualization details
+Bounding box visualization must be high quality:
+- readable class labels
+- confidence scores
+- boxes clipped to image bounds
+- no overlapping text when possible
+- consistent colors by class
+
+For the 10 example images:
+- choose representative images across classes if possible
+- include a mix of easier and harder cases
+- save their IDs/paths in a manifest file
+- support cached annotated outputs to keep app fast
+
+### 9. Testing
+Add lightweight tests for:
+- config loading
+- dataset item structure
+- inference on one image
+- visualization function output existence
+
+### 10. README expectations
+The README should include:
+- what DETR is
+- why CPPE-5 was chosen
+- architecture overview
+- how to train
+- how to evaluate
+- how to launch the app
+- screenshots placeholders or generated assets path
+- known limitations
+- future enhancements:
+  - COCO subset
+  - Deformable DETR
+  - attention introspection
+  - confusion analysis
+  - ONNX export
+
+---
+
+## Engineering constraints
+
+- Keep the project local-first and runnable.
+- Avoid overengineering.
+- Prefer readability over framework cleverness.
+- Make the project polished enough to show in a graduate class or portfolio.
+- Keep comments educational.
+- Avoid stubs and TODOs unless absolutely necessary.
+- If some metric is difficult, implement the simpler correct version and document it.
+- If CPPE-5 annotation format differs from expected DETR input, write the conversion cleanly and explain it.
+- Use deterministic seeds wherever possible.
+
+---
+
+## Deliverables
+
+Generate all project files with real code, not pseudocode.
+At minimum provide:
+- complete repository structure
+- train script
+- evaluation script
+- example preparation script
+- Streamlit app
+- config file
+- requirements.txt
+- README.md
+- basic tests
+
+Also provide:
+1. a short architecture summary
+2. key assumptions
+3. exact commands to run:
+   - install
+   - train
+   - evaluate
+   - launch streamlit
+
+---
+
+## Preferred implementation notes
+
+- Use Hugging Face `AutoImageProcessor` / DETR-compatible processor if appropriate.
+- Use the Hugging Face model APIs correctly for object detection.
+- Handle label mapping carefully.
+- Make plotting utilities reusable.
+- Cache expensive operations in Streamlit where appropriate.
+- Persist outputs under `outputs/`.
+
+---
+
+## Final instruction
+
+Produce the repo as if handing it to a technically strong graduate student who wants:
+- a working demo
+- clean code
+- educational clarity
+- GPU-backed training
+- an app with 10 clickable example images showing predicted vs ground truth after training
+- use weights and biases (w&b) for logging training. ask user for credentials if needed
+- can push to GitHub repo "https://github.com/thomas-digregorio/DETR-Object-Detection-demo" main branch when complete

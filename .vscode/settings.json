@@ -1,0 +1,5 @@
+{
+  "python.defaultInterpreterPath": "/home/thomasdigregorio/miniconda3/envs/detr-demo/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "makefile.configureOnOpen": false
+}

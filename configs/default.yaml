@@ -1,0 +1,54 @@
+project_name: DETR CPPE-5 Demo
+seed: 42
+run_name: null
+model:
+  name: facebook/detr-resnet-50
+  shortest_edge: 800
+  longest_edge: 1333
+data:
+  dataset_name: rishitdagli/cppe-5
+  cache_dir: data/hf_cache
+  validation_split: 0.15
+  train_split_name: train
+  validation_split_name: validation
+  test_split_name: test
+  max_train_samples: null
+  max_val_samples: null
+  max_test_samples: null
+training:
+  epochs: 8
+  batch_size: 4
+  learning_rate: 0.00002
+  weight_decay: 0.0001
+  gradient_clip_norm: 0.1
+  warmup_ratio: 0.1
+  gradient_accumulation_steps: 1
+  num_workers: 4
+  mixed_precision: true
+  resume_from_checkpoint: null
+  log_every_n_steps: 10
+evaluation:
+  batch_size: 4
+  threshold: 0.3
+  iou_threshold: 0.5
+  visualize_limit: 12
+  split: validation
+examples:
+  num_examples: 10
+  threshold: 0.3
+  cache_predictions: true
+paths:
+  outputs_dir: outputs/runs
+wandb:
+  enabled: true
+  project: detr-demo
+  entity: null
+  mode: online
+  tags:
+    - detr
+    - cppe5
+    - demo
+app:
+  title: DETR CPPE-5 Demo
+  default_threshold: 0.3
+  default_run_dir: null
